@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator — Simulateur</title>
+<link rel="icon" type="image/png" href="logo-client.png">
+<style>
+:root{--bg:#090b18;--panel:#171a2d;--panel2:#20243b;--red:#ed2546;--red2:#ff4964;--muted:#9298b5;--green:#35d69a;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#20203e 0,#0d1020 45%,#080a15 100%);color:#f6f6ff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.app{max-width:1240px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:25px;letter-spacing:1px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ff536b,#b80d35);display:grid;place-items:center;box-shadow:0 5px 20px #ed254655}.brand-mark svg{width:25px}.demo{font-size:11px;letter-spacing:.8px;color:#ffd36b;border:1px solid #80652d;background:#3b2e15;padding:7px 10px;border-radius:20px;font-weight:800}.wallet{background:#171a2d;border:1px solid #303550;border-radius:12px;padding:9px 14px;text-align:right}.wallet small{display:block;color:var(--muted);font-size:10px}.wallet strong{font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:15px}.main{min-width:0}.arena{height:430px;background:radial-gradient(ellipse at 50% 100%,#292044 0,#15172b 48%,#101326 100%);border:1px solid #30344e;border-radius:17px;position:relative;overflow:hidden;box-shadow:0 15px 45px #0005}.arena:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 95%,#ffffff08 95%),linear-gradient(90deg,transparent 95%,#ffffff08 95%);background-size:42px 42px;mask-image:linear-gradient(transparent,#000)}.arena-head{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;z-index:3}.round{color:#aeb3cc;font-size:12px}.live{font-size:10px;color:#ff8da0;letter-spacing:1px}.multiplier{position:absolute;top:39%;left:50%;transform:translate(-50%,-50%);font-size:clamp(48px,8vw,84px);font-weight:900;letter-spacing:-3px;text-shadow:0 5px 30px #0008;z-index:3;white-space:nowrap}.status{position:absolute;top:57%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:#b8bdd5;z-index:3;text-align:center}.plane-wrap{position:absolute;left:9%;bottom:13%;width:100px;height:75px;z-index:2;transform:translate(0,0) rotate(-8deg);opacity:0;transition:opacity .2s}.plane-wrap svg{width:100%;height:100%;filter:drop-shadow(0 8px 12px #ed254677)}.trail{position:absolute;height:3px;width:0;left:8%;bottom:20%;background:linear-gradient(90deg,transparent,#ff536b);transform-origin:left;opacity:.8}.arena.flying .plane-wrap{opacity:1;animation:fly 8s linear forwards}.arena.flying .trail{animation:trail 8s linear forwards}.arena.crashed .plane-wrap{opacity:0;transition:opacity .15s}.arena.crashed .multiplier{color:#ff4964}.arena.waiting .multiplier{font-size:clamp(40px,6vw,64px);color:#fff}
+@keyframes fly{0%{left:8%;bottom:13%;transform:rotate(-8deg)}25%{left:25%;bottom:25%;transform:rotate(-10deg)}50%{left:48%;bottom:42%;transform:rotate(-13deg)}75%{left:70%;bottom:59%;transform:rotate(-15deg)}100%{left:94%;bottom:80%;transform:rotate(-18deg)}}
+@keyframes trail{0%{width:0}100%{width:95%;transform:rotate(-28deg)}}
+.arena svg.graph{position:absolute;inset:0;width:100%;height:100%;z-index:1}.graph path{fill:none;stroke:#ed3656;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 7px #ed254688)}
+.history{display:flex;gap:7px;align-items:center;overflow:auto;padding:12px 2px}.history-label{font-size:11px;color:var(--muted);white-space:nowrap}.chip{padding:6px 10px;border-radius:7px;background:#242840;color:#d4d7e8;font-size:11px;font-weight:800;white-space:nowrap}.chip.low{color:#ff7c91}.chip.mid{color:#e4a8ff}.chip.high{color:#ffc857}
+.bets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:3px}.bet-card,.side-card{background:linear-gradient(160deg,#1a1e33,#141729);border:1px solid #303550;border-radius:14px;padding:14px}.bet-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;font-weight:800}.slot{font-size:10px;color:#aab0cb;background:#2a2e48;border-radius:5px;padding:4px 7px}.field-label{display:block;color:#a6abc4;font-size:10px;margin:0 0 6px}.amount-row{display:flex;gap:7px;align-items:center;background:#0f1222;border:1px solid #343954;border-radius:8px;padding:5px 8px}.amount-row input{background:transparent;border:0;outline:0;color:#fff;width:100%;font-size:16px;font-weight:800;min-width:0}.quick{display:flex;gap:5px;margin-top:7px}.quick button{flex:1;border:1px solid #343954;background:#252a43;color:#cbd0e5;border-radius:6px;padding:6px 2px;font-size:10px;cursor:pointer}.quick button:hover{border-color:#858bab}.auto-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 9px;font-size:11px;color:#bdc2d8}.auto-row input{accent-color:#ed3656}.cash-input{width:76px;background:#0f1222;border:1px solid #343954;color:#fff;border-radius:6px;padding:6px;font-weight:700}.action{width:100%;border:0;border-radius:9px;padding:13px 8px;color:white;font-size:13px;font-weight:900;letter-spacing:.4px;background:linear-gradient(100deg,#ed2546,#c91639);cursor:pointer;box-shadow:0 6px 18px #ed254633}.action:hover{filter:brightness(1.12)}.action:disabled{background:#41445a;color:#969bb1;box-shadow:none;cursor:not-allowed}.action.cash{background:linear-gradient(100deg,#19b77d,#168b68)}.bet-info{font-size:10px;color:#9da3bf;text-align:center;margin-top:8px;min-height:13px}
+.side{display:flex;flex-direction:column;gap:12px}.side-card h3{font-size:13px;margin:0 0 12px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#101426;border-radius:9px;padding:10px}.stat small{display:block;color:#9298b5;font-size:10px;margin-bottom:5px}.stat strong{font-size:17px}.log{max-height:270px;overflow:auto}.log-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #2b3048;font-size:11px}.log-row:last-child{border:0}.win{color:var(--green)}.loss{color:#ff7187}.muted{color:#8e95b2}.reset{width:100%;border:1px solid #444a68;background:#242943;color:#e5e7f2;border-radius:8px;padding:9px;cursor:pointer;font-weight:700}.note{color:#8e95b2;font-size:10px;line-height:1.5;margin-top:12px;text-align:center}
+
+.reset-link{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.prediction-page{max-width:760px;margin:12px auto 30px;padding:clamp(20px,5vw,42px);border:1px solid #343954;border-radius:18px;background:radial-gradient(ellipse at 50% 10%,#29213d,#171a2d 58%,#111426);text-align:center;box-shadow:0 18px 50px #0006}.prediction-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.prediction-page h2{font-size:clamp(20px,4vw,29px);letter-spacing:1px;margin:35px 0 7px}.prediction-sub{font-size:13px;color:#a6abc4;margin:0}.prediction-value{font-size:clamp(76px,17vw,150px);font-weight:1000;line-height:1.1;letter-spacing:-5px;margin:24px 0 8px;text-shadow:0 8px 30px #0008}.prediction-value span{font-size:.45em;letter-spacing:-1px;margin-left:5px}.prediction-value.low{color:#56b9ff}.prediction-value.mid{color:#c58bff}.prediction-value.high{color:#ff72b5}.prediction-value.gold{color:#ffc857}.prediction-color{display:inline-block;padding:9px 15px;border:1px solid #555b7b;border-radius:30px;background:#252a43;color:#fff;font-size:12px;font-weight:900;letter-spacing:.8px}.prediction-count{margin:23px 0 12px;font-weight:800;font-size:16px}.prediction-explain{max-width:560px;margin:0 auto;color:#9da3bf;font-size:11px;line-height:1.6}.prediction-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:28px 0 20px}.prediction-bottom div{background:#101426;border:1px solid #303550;border-radius:10px;padding:13px 7px}.prediction-bottom small{display:block;color:#9298b5;font-size:9px;margin-bottom:8px}.prediction-bottom strong{font-size:clamp(13px,3vw,18px)}.prediction-page .reset{max-width:260px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side-card.log-card{grid-column:1/-1}.arena{height:370px}}
+@media(max-width:560px){.app{padding:11px}.brand{font-size:20px}.arena{height:320px}.bets{grid-template-columns:1fr}.side{display:flex}.multiplier{top:40%}.wallet{padding:7px 10px}.wallet strong{font-size:14px}}
+.brand{min-width:0}.brand img{display:block;width:210px;height:122px;object-fit:contain;object-position:left center;border-radius:8px}@media(max-width:560px){.brand img{width:150px;height:88px}}
+.toast{position:fixed;z-index:1000;left:50%;top:50%;transform:translate(-50%,-44%);width:min(500px,calc(100vw - 32px));padding:26px 24px;border:2px solid #59617e;border-radius:18px;background:#171a2d;color:#fff;text-align:center;font-size:clamp(20px,4vw,28px);font-weight:900;line-height:1.4;box-shadow:0 14px 45px #000b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #050816c9,0 18px 55px #000c}.toast.success{border-color:#35d69a;background:linear-gradient(145deg,#123b30,#102b27)}.toast.failure{border-color:#ff7187;background:linear-gradient(145deg,#451d2a,#321923)}
+@media(max-width:560px){.top{flex-wrap:wrap;justify-content:space-between;align-items:center}.brand{flex:1 1 125px}.wallet{flex:0 1 auto}.demo{order:3;flex:1 0 100%;text-align:center}.side-card{min-width:0}.bet-card{padding:12px}.bet-title{gap:6px;flex-wrap:wrap}.quick button{min-height:36px}.action{min-height:46px}.toast{width:calc(100vw - 36px);padding:22px 18px;font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><img src="logo-client.png" alt="Aviator Simulator"></div>
+  <div class="demo">MODE AVIATOR · 100% REEL</div>
+  <div class="wallet"><small>SOLDE DISPONIBLE</small><strong id="balance">3 443 000 FCFA</strong></div>
+ </header>
+ <div id="resultToast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+ <div id="gamePage">
+ <div class="layout">
+  <main class="main">
+   <section class="arena waiting" id="arena">
+    <div class="arena-head"><span class="round" id="round">MANCHE #1</span><span class="live">● SIMULATION</span></div>
+    <svg class="graph" viewBox="0 0 1000 430" preserveAspectRatio="none"><path id="curve" d=""/></svg>
+    <div class="multiplier" id="multiplier">PRÊT ?</div>
+    <div class="status" id="status">Place ta mise avant le décollage</div>
+    <div class="plane-wrap" id="plane"><svg viewBox="0 0 120 90"><path fill="#ed2546" d="M4 48 112 7 76 82 57 54 4 48Z"/><path fill="#ff9aaa" d="m57 54 55-47-36 75-19-28Z"/><path fill="#fff" d="m4 48 53 6 55-47-74 31-34 10Z" opacity=".7"/></svg></div>
+    <div class="trail" id="trail"></div>
+   </section>
+   <div class="history"><span class="history-label">DERNIERS RÉSULTATS</span><div id="historyItems" style="display:flex;gap:7px"></div></div>
+   <section class="bets">
+    <div class="bet-card" id="card1">
+     <div class="bet-title">MISE 1 <span class="slot">EMPLACEMENT 01</span></div>
+     <label class="field-label" for="amount1">MONTANT (FCFA)</label>
+     <div class="amount-row"><input id="amount1" type="number" min="100" step="100" value="500"></div>
+     <div class="quick"><button data-target="amount1" data-value="500">500</button><button data-target="amount1" data-value="1000">1 000</button><button data-target="amount1" data-value="2000">2 000</button><button data-target="amount1" data-value="5000">5 000</button></div>
+     <div class="auto-row"><label><input type="checkbox" id="auto1"> Retrait automatique</label><input class="cash-input" id="autoAt1" type="number" min="1.01" step=".1" value="2.00"> x</div>
+     <button class="action" id="bet1">PARIER</button><div class="bet-info" id="info1">En attente de mise</div>
+    </div>
+    <div class="bet-card" id="card2">
+     <div class="bet-title">MISE 2 <span class="slot">EMPLACEMENT 02</span></div>
+     <label class="field-label" for="amount2">MONTANT (FCFA)</label>
+     <div class="amount-row"><input id="amount2" type="number" min="100" step="100" value="1000"></div>
+     <div class="quick"><button data-target="amount2" data-value="500">500</button><button data-target="amount2" data-value="1000">1 000</button><button data-target="amount2" data-value="2000">2 000</button><button data-target="amount2" data-value="5000">5 000</button></div>
+     <div class="auto-row"><label><input type="checkbox" id="auto2"> Retrait automatique</label><input class="cash-input" id="autoAt2" type="number" min="1.01" step=".1" value="3.00"> x</div>
+     <button class="action" id="bet2">PARIER</button><div class="bet-info" id="info2">En attente de mise</div>
+    </div>
+   </section>
+  </main>
+  <aside class="side">
+   <section class="side-card"><h3>TES STATISTIQUES</h3><div class="stat-grid">
+    <div class="stat"><small>PARTIES JOUÉES</small><strong id="played">0</strong></div>
+    <div class="stat"><small>GAINS NETS</small><strong id="net">0 FCFA</strong></div>
+    <div class="stat"><small>MISES GAGNÉES</small><strong id="wins">0</strong></div>
+    <div class="stat"><small>MISES PERDUES</small><strong id="losses">0</strong></div>
+   </div></section>
+   <section class="side-card log-card"><h3>HISTORIQUE DES MISES</h3><div class="log" id="log"><div class="muted" style="font-size:11px">Tes résultats apparaîtront ici.</div></div></section>
+   <section class="side-card"><h3>CONTRÔLES</h3><button class="reset" id="reset">Réinitialiser la simulation</button><a class="reset reset-link" href="prediction.html" target="_blank" rel="noopener">Ouvrir la prédiction</a><p class="note">Simulation Aviator uniquement : les résultats sont générés aléatoirement et prédisent ceux d’un jeu réel.</p></section>
+  </aside>
+ </div>
+ </div>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ let balance=10000,round=1,phase='waiting',start=0,crashAt=1.0,upcomingCrash=1.0,raf=0,roundBets=[null,null],played=0,wins=0,losses=0,net=0,history=[],resultToastTimer=0,resultToastQueue=[];
+ const predictionStorageKey='aviatorSimulatorState';
+ const predictionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('aviatorSimulatorState'):null;
+ const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' FCFA';
+ function publishPredictionState(state){
+  const message={...state,updatedAt:Date.now()};
+  if(predictionChannel)predictionChannel.postMessage(message);
+  try{localStorage.setItem(predictionStorageKey,JSON.stringify(message))}
+  catch(error){console.error('Impossible de partager la prédiction via le stockage local.',error)}
+ }
+ function updateWallet(){$('balance').textContent=fmt(balance);$('played').textContent=played;$('wins').textContent=wins;$('losses').textContent=losses;$('net').textContent=(net>0?'+':'')+fmt(net);$('net').style.color=net>=0?'#35d69a':'#ff7187'}
+ function showResultToast(message,type){resultToastQueue.push({message,type});if(resultToastTimer)return;const showNext=()=>{const result=resultToastQueue.shift();if(!result){$('resultToast').className='toast';resultToastTimer=0;return}$('resultToast').textContent=result.message;$('resultToast').className='toast show '+result.type;resultToastTimer=setTimeout(()=>{$('resultToast').className='toast';resultToastTimer=setTimeout(showNext,250)},4500)};showNext()}
+ function addLog(text,kind='muted'){let row=document.createElement('div');row.className='log-row';row.innerHTML='<span>'+text+'</span><b class="'+kind+'">'+(kind==='win'?'GAGNÉ':kind==='loss'?'PERDU':'INFO')+'</b>';let log=$('log');if(log.firstElementChild&&log.firstElementChild.classList.contains('muted'))log.innerHTML='';log.prepend(row)}
+ function updateBetUI(i){let b=roundBets[i],btn=$('bet'+(i+1)),info=$('info'+(i+1));if(!b){btn.disabled=phase!=='waiting';btn.textContent='PARIER';btn.className='action';info.textContent=phase==='waiting'?'En attente de mise':'Prochaine manche';return}if(b.status==='pending'){btn.disabled=true;btn.textContent='MISE PLACÉE';info.textContent='Mise : '+fmt(b.stake);return}if(b.status==='active'){btn.disabled=false;btn.textContent='CASH OUT';btn.className='action cash';info.textContent='Mise active : '+fmt(b.stake);return}btn.disabled=true;btn.textContent=b.status==='won'?'ENCAISSÉ':'TERMINÉ';info.textContent=b.status==='won'?'Gain : '+fmt(b.payout):'Mise perdue'}
+ function setPhase(p){phase=p;$('arena').className='arena '+p;for(let i=0;i<2;i++)updateBetUI(i)}
+ function placeBet(i){if(phase!=='waiting'||roundBets[i])return;let stake=Math.floor(Number($('amount'+(i+1)).value));if(!Number.isFinite(stake)||stake<100){$('info'+(i+1)).textContent='Mise minimum : 100 FCFA';return}if(stake>balance){$('info'+(i+1)).textContent='Solde virtuel insuffisant';return}balance-=stake;roundBets[i]={stake,status:'pending',auto:$('auto'+(i+1)).checked,autoAt:Math.max(1.01,Number($('autoAt'+(i+1)).value)||2)};updateWallet();updateBetUI(i)}
+ function cashOut(i,m){let b=roundBets[i];if(!b||b.status!=='active')return;b.status='won';b.multiplier=m;b.payout=Math.floor(b.stake*m);balance+=b.payout;net+=b.payout-b.stake;wins++;updateWallet();addLog('Manche #'+round+' · '+fmt(b.stake)+' à '+m.toFixed(2)+'x · '+fmt(b.payout),'win');showResultToast('Gagné : '+fmt(b.payout)+' (mise '+fmt(b.stake)+')','success');updateBetUI(i)}
+ function loseBets(){let lostAmount=0;roundBets.forEach((b,i)=>{if(b&&(b.status==='pending'||b.status==='active')){b.status='lost';losses++;net-=b.stake;lostAmount+=b.stake;addLog('Manche #'+round+' · '+fmt(b.stake),'loss');updateBetUI(i)}});updateWallet();if(lostAmount)showResultToast('Perdu : '+fmt(lostAmount)+' sur cette manche.','failure')}
+ function randomCrash(){// Distribution de démonstration, indépendante de tout jeu réel.
+  if(Math.random()<.035)return 1+Math.random()*.12;
+  let r=Math.random();return Math.min(35,Math.max(1.05,Math.floor((1/(1-r*.965))*100)/100));
+ }
+ function colorBand(v){if(v<2)return {cls:'low',name:'BLEU · PETIT MULTIPLICATEUR'};if(v<10)return {cls:'mid',name:'VIOLET · MULTIPLICATEUR MOYEN'};if(v<50)return {cls:'high',name:'ROSE · GRAND MULTIPLICATEUR'};return {cls:'gold',name:'OR · TRÈS GRAND MULTIPLICATEUR'}}
+ function startRound(){if(phase!=='waiting')return;played++;updateWallet();crashAt=upcomingCrash;start=performance.now();publishPredictionState({round,phase:'flying',predicted:crashAt,startedAt:Date.now()});roundBets.forEach((b,i)=>{if(b&&b.status==='pending'){b.status='active';updateBetUI(i)}});setPhase('flying');$('status').textContent='L’avion est en vol…';$('round').textContent='MANCHE #'+round;tick(performance.now())}
+ function tick(now){if(phase!=='flying')return;let elapsed=(now-start)/1000;let mult=Math.exp(elapsed*.19);if(mult>=crashAt){mult=crashAt;$('multiplier').textContent=mult.toFixed(2)+'x';$('status').textContent='CRASH !';$('curve').setAttribute('d','M 80 390 Q 350 350 500 270 T 930 35');publishPredictionState({round,phase:'crashed',predicted:crashAt,observed:crashAt});setPhase('crashed');loseBets();history.unshift(crashAt);history=history.slice(0,12);renderHistory();setTimeout(nextRound,2600);return}
+  $('multiplier').textContent=mult.toFixed(2)+'x';$('status').textContent='Multiplicateur en hausse';let x=80+Math.min(850,elapsed*100),y=390-Math.min(340,(mult-1)*75);$('curve').setAttribute('d',`M 80 390 Q ${Math.max(100,x-180)} ${Math.min(390,y+120)} ${x} ${y}`);roundBets.forEach((b,i)=>{if(b&&b.status==='active'&&b.auto&&mult>=b.autoAt)cashOut(i,b.autoAt)});raf=requestAnimationFrame(tick)}
+ function renderHistory(){$('historyItems').innerHTML='';history.forEach(v=>{let e=document.createElement('span');e.className='chip '+(v<2?'low':v<10?'mid':'high');e.textContent=v.toFixed(2)+'x';$('historyItems').append(e)})}
+ function nextRound(){round++;roundBets=[null,null];upcomingCrash=randomCrash();$('curve').setAttribute('d','');$('multiplier').textContent='PRÊT ?';$('status').textContent='Place ta mise avant le décollage';$('round').textContent='MANCHE #'+round;setPhase('waiting');let count=5;publishPredictionState({round,phase:'waiting',predicted:upcomingCrash,countdownEndsAt:Date.now()+count*1000});$('status').textContent='Prochaine manche dans '+count+' s';let timer=setInterval(()=>{count--;$('status').textContent=count>0?'Prochaine manche dans '+count+' s':'Décollage !';if(count<=0){clearInterval(timer);startRound()}},1000)}
+ $('bet1').addEventListener('click',()=>phase==='flying'?cashOut(0,Number($('multiplier').textContent.replace('x',''))):placeBet(0));
+ $('bet2').addEventListener('click',()=>phase==='flying'?cashOut(1,Number($('multiplier').textContent.replace('x',''))):placeBet(1));
+ document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.target).value=b.dataset.value}));
+ $('reset').addEventListener('click',()=>{cancelAnimationFrame(raf);clearTimeout(resultToastTimer);resultToastTimer=0;resultToastQueue=[];$('resultToast').className='toast';balance=10000;round=1;phase='waiting';upcomingCrash=randomCrash();roundBets=[null,null];played=wins=losses=net=0;history=[];$('log').innerHTML='<div class="muted" style="font-size:11px">Tes résultats apparaîtront ici.</div>';$('historyItems').innerHTML='';$('curve').setAttribute('d','');$('multiplier').textContent='PRÊT ?';$('status').textContent='Place ta mise avant le décollage';$('round').textContent='MANCHE #1';updateWallet();setPhase('waiting');publishPredictionState({round,phase:'waiting',predicted:upcomingCrash,countdownEndsAt:Date.now()+5000})});
+ upcomingCrash=randomCrash();updateWallet();setPhase('waiting');let countdown=5;publishPredictionState({round,phase:'waiting',predicted:upcomingCrash,countdownEndsAt:Date.now()+countdown*1000});$('status').textContent='Début dans '+countdown+' s';let timer=setInterval(()=>{countdown--;$('status').textContent=countdown>0?'Début dans '+countdown+' s':'Décollage !';if(countdown<=0){clearInterval(timer);startRound()}},1000);
+})();
+</script>
+</body>
+</html>
